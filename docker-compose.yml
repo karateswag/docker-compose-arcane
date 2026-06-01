@@ -1,0 +1,29 @@
+services:
+  arcane:
+    container_name: arcane
+    image: ghcr.io/getarcaneapp/arcane:${ARCANE_VERSION}
+    restart: unless-stopped
+    networks:
+      - traefik
+    environment:
+      TZ: ${TIMEZONE}
+      PUID: ${PUID}
+      PGID: ${PGID}
+      ENCRYPTION_KEY: ${ARCANE_ENCRYPTION_KEY} # openssl rand -hex 32
+      JWT_SECRET: ${ARCANE_JWT_SECRET} # openssl rand -hex 32
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane-data:/app/data
+      - arcane-project:/app/data/project
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.arcane.rule=Host(`arcane.${DOMAIN}`)"
+      - "traefik.http.services.arcane.loadbalancer.server.port=3552"
+
+volumes:
+  arcane-data:
+  arcane-project:
+
+networks:
+  traefik:
+    external: true
